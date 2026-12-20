@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>کارخانه دیتاست بیماری‌ها</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0720; --solid:#150f35; --panel:rgba(255,255,255,.06); --line:rgba(255,255,255,.15);
+  --ink:#f5f2ff; --muted:#b9b1dd; --pink:#ff3d9a; --cyan:#22d3ee; --amber:#fbbf24; --violet:#8b5cf6; --lime:#a3e635;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.9;
+  background:
+    radial-gradient(900px 520px at 90% -5%,rgba(255,61,154,.38),transparent 60%),
+    radial-gradient(800px 520px at 0% 8%,rgba(34,211,238,.30),transparent 60%),
+    radial-gradient(900px 600px at 50% 110%,rgba(139,92,246,.38),transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+}
+.wrap{max-width:1020px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:clamp(1.9rem,5vw,3rem);font-weight:800;line-height:1.35;margin:10px 0 8px;
+  background:linear-gradient(100deg,var(--cyan),var(--pink) 55%,var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:1.08rem;color:var(--muted);max-width:640px;margin:0 0 22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;backdrop-filter:blur(10px);margin-top:18px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.gloss div{border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.05);border-inline-start:4px solid var(--c)}
+.gloss b{display:block;color:var(--c)}
+.gloss span{font-size:.92rem;color:var(--muted)}
+.step-h{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.num{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;flex:none;
+  background:linear-gradient(135deg,var(--pink),var(--violet))}
+.step-h h2{margin:0;font-size:1.3rem}
+.hint{color:var(--muted);margin:0 0 14px;font-size:.95rem}
+
+/* search */
+.search{position:relative}
+.search input{width:100%;font:inherit;font-size:1.1rem;padding:14px 50px 14px 16px;border-radius:14px;color:var(--ink);
+  background:rgba(0,0,0,.35);border:2px solid var(--line)}
+.search input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 4px rgba(34,211,238,.2)}
+.search i{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-style:normal;font-size:1.2rem}
+.fb{min-height:30px;margin:8px 2px 0;font-size:.95rem;color:var(--muted)}
+.fb.ok{color:var(--lime)} .fb.bad{color:#ff7b8f}
+.fb button{font:inherit;font-size:.88rem;cursor:pointer;margin:2px 4px;padding:2px 12px;border-radius:999px;border:1px solid var(--cyan);background:transparent;color:var(--cyan)}
+
+/* the 10 diseases box */
+.box{margin-top:12px;padding:18px;border-radius:18px;border:2px solid transparent;
+  background:linear-gradient(var(--solid),var(--solid)) padding-box,linear-gradient(120deg,var(--cyan),var(--pink),var(--amber)) border-box}
+.box-t{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.box-t b{font-size:1.1rem}
+.warn{background:rgba(251,191,36,.14);color:var(--amber);border-radius:999px;padding:2px 14px;font-size:.88rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.dz{font:inherit;color:var(--ink);cursor:pointer;text-align:right;padding:12px;border-radius:14px;
+  background:color-mix(in srgb,var(--c) 14%,transparent);border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent);transition:transform .15s,box-shadow .15s}
+.dz:hover{transform:translateY(-2px)}
+.dz .em{font-size:1.5rem;display:block}
+.dz b{display:block;font-weight:500}
+.dz small{color:var(--muted)}
+.dz[aria-pressed=true]{background:color-mix(in srgb,var(--c) 38%,transparent);border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 35%,transparent),0 8px 24px color-mix(in srgb,var(--c) 40%,transparent)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{direction:ltr;font-size:.82rem;padding:1px 10px;border-radius:8px;background:rgba(255,255,255,.09);border:1px solid var(--line)}
+.tag.t{background:var(--pink);border-color:var(--pink);color:#fff}
+.names{margin:0 0 14px;padding:10px 14px;border-radius:12px;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.45);color:var(--amber);font-size:.95rem}
+#sel{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);display:none}
+
+/* settings */
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.s{border-radius:16px;padding:14px;background:rgba(255,255,255,.05);border-top:4px solid var(--c)}
+.s h3{margin:0;font-size:1rem}
+.s p{margin:2px 0 10px;font-size:.88rem;color:var(--muted);line-height:1.8}
+.s input[type=number]{width:100%;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink)}
+.s input[type=range]{width:100%;accent-color:var(--c)}
+.val{font-weight:800;color:var(--c)}
+.quick{display:flex;gap:6px;margin-top:8px}
+.quick button{flex:1;font:inherit;font-size:.8rem;cursor:pointer;padding:2px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink)}
+
+/* actions & results */
+.go{width:100%;font:inherit;font-size:1.2rem;font-weight:800;color:#fff;cursor:pointer;padding:16px;border:0;border-radius:16px;
+  background:linear-gradient(100deg,var(--pink),var(--violet) 55%,var(--cyan));box-shadow:0 10px 30px rgba(255,61,154,.35)}
+.go:disabled{opacity:.6;cursor:wait}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+#res{display:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.st{border-radius:14px;padding:10px 14px;background:rgba(255,255,255,.06);border-top:4px solid var(--c)}
+.st b{display:block;font-size:1.6rem;color:var(--c);line-height:1.4}
+.st span{font-size:.85rem;color:var(--muted)}
+.tw{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;direction:ltr;font-size:.85rem;white-space:nowrap}
+th,td{padding:7px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:rgba(255,255,255,.08);color:var(--cyan);font-weight:500}
+th.t,td.t{background:rgba(255,61,154,.15)}
+td.na{color:var(--muted)}
+.badge{padding:1px 10px;border-radius:999px;font-weight:800}
+.b1{background:var(--pink);color:#fff} .b0{background:rgba(163,230,53,.2);color:var(--lime)}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.dl button{font:inherit;font-weight:500;cursor:pointer;padding:10px 18px;border-radius:12px;border:1.5px solid var(--cyan);background:rgba(34,211,238,.12);color:var(--cyan)}
+.dl button.all{border-color:var(--amber);background:rgba(251,191,36,.12);color:var(--amber)}
+.note{color:var(--muted);font-size:.88rem;margin-top:10px}
+.spin{display:none;align-items:center;gap:12px;justify-content:center;padding:18px;color:var(--muted)}
+.spin::before{content:"";width:26px;height:26px;border-radius:50%;border:4px solid rgba(255,255,255,.2);border-top-color:var(--pink);animation:r 0.8s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+.err{display:none;margin-top:14px;padding:14px;border-radius:14px;background:rgba(255,77,109,.15);border:1px solid #ff4d6d;color:#ffb3c0}
+.banner{display:none;padding:12px 16px;border-radius:14px;background:rgba(255,77,109,.2);border:1px solid #ff4d6d;margin-bottom:14px}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink)}
+option{background:#150f35}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.row label{display:block;font-size:.85rem;color:var(--muted)}
+.mini{font:inherit;font-weight:800;cursor:pointer;padding:11px 22px;border:0;border-radius:12px;color:#fff;background:linear-gradient(100deg,var(--pink),var(--violet))}
+.mini:disabled{opacity:.6}
+.out{display:none;margin-top:14px}
+.ch{direction:ltr;width:100%;height:auto;display:block}
+.ch text{fill:var(--muted);font-size:11px;font-family:inherit}
+.ch .gr{stroke:rgba(255,255,255,.12)}
+.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.cb{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:12px}
+.cb h3{margin:0 0 6px;font-size:1rem}
+.lg{display:inline-block;margin-inline-end:14px;font-size:.9rem;color:var(--muted)}
+.lg::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-inline-end:6px}
+@media (prefers-reduced-motion:reduce){.dz{transition:none}.spin::before{animation-duration:3s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>کارخانه دیتاست بیماری‌ها</h1>
+
+  <div class="gloss">
+    <div style="--c:var(--cyan)"><b>دیتاست چیست؟</b><span>یک جدول اکسلی. هر ردیف اطلاعات یک بیمار یا فرد است.</span></div>
+    <div style="--c:var(--amber)"><b>فیچر چیست؟</b><span>هر ستون از اطلاعات فرد، مثل سن، قند خون یا فشار خون.</span></div>
+    <div style="--c:var(--pink)"><b>target چیست؟</b><span>ستون آخر. عدد ۱ یعنی بیمار و عدد ۰ یعنی سالم.</span></div>
+  </div>
+
+  <section class="card">
+    <div class="step-h"><span class="num">۱</span><h2>بیماری را انتخاب کنید</h2></div>
+    <p class="hint">نام بیماری را بنویسید (فارسی یا انگلیسی) یا روی یکی از کارت‌ها بزنید.</p>
+    <div class="search">
+      <i>🔍</i>
+      <input id="q" type="text" placeholder="مثلاً: دیابت، قلب، kidney ..." autocomplete="off" aria-label="نام بیماری">
+    </div>
+    <div class="fb" id="fb"></div>
+
+    <div class="grid" id="list"></div>
+    <div id="sel"></div>
+  </section>
+
+  <section class="card">
+    <div class="step-h"><span class="num">۲</span><h2>تنظیمات دیتاست</h2></div>
+    <p class="hint">اگر مطمئن نیستید، همین مقادیر پیش‌فرض را نگه دارید.</p>
+    <div class="set">
+      <div class="s" style="--c:var(--cyan)">
+        <h3>تعداد نمونه</h3>
+        <p>چند ردیف (فرد) ساخته شود. برای شروع ۱۰۰۰ مناسب است.</p>
+        <input id="n" type="number" value="1000" min="10" max="100000" aria-label="تعداد نمونه">
+        <div class="quick"><button data-n="100">۱۰۰</button><button data-n="1000">۱۰۰۰</button><button data-n="10000">۱۰ هزار</button></div>
+      </div>
+      <div class="s" style="--c:var(--amber)">
+        <h3>عدد ثابت (Seed)</h3>
+        <p>اختیاری. اگر یک عدد مثل ۴۲ بنویسید، هر بار دقیقاً همان دیتاست ساخته می‌شود. خالی بگذارید تا هر بار دیتای جدید بگیرید.</p>
+        <input id="seed" type="number" placeholder="خالی = تصادفی" aria-label="عدد ثابت">
+      </div>
+      <div class="s" style="--c:var(--pink)">
+        <h3>میزان نویز: <span class="val" id="nv"></span></h3>
+        <p>نویز یعنی شلوغی داده. کمتر: ارتباط علائم و بیماری واضح‌تر. بیشتر: شبیه دنیای واقعی و سخت‌تر برای مدل.</p>
+        <input id="noise" type="range" min="0" max="2" step="0.1" value="0.8" aria-label="میزان نویز">
+      </div>
+      <div class="s" style="--c:var(--lime)">
+        <h3>تعداد فیچر: <span class="val" id="fv">—</span></h3>
+        <p>چند ستون اطلاعاتی (به‌جز target) در دیتاست باشد. اگر کمتر انتخاب کنید، مهم‌ترین فیچرها نگه داشته می‌شوند. حداکثر آن به بیماری انتخاب‌شده بستگی دارد.</p>
+        <input id="nf" type="range" min="3" max="11" step="1" value="9" aria-label="تعداد فیچر">
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="step-h"><span class="num">۳</span><h2>دیتا را بسازید</h2></div>
+    <button class="go" id="go">ساخت دیتاست</button>
+    <div class="spin" id="spin">در حال ساخت دیتاست...</div>
+    <div class="err" id="err" role="alert"></div>
+
+    <div id="res">
+      <div class="stats" id="stats"></div>
+      <p class="note" style="margin:0 0 8px">۱۰ ردیف اول دیتاست (ستون صورتی همان target است):</p>
+      <div class="tw"><table id="tbl"></table></div>
+      <div class="tags" id="cols"></div>
+      <div class="dl">
+        <button id="bd">دانلود CSV همین بیماری</button>
+        <button class="all" id="ba">دانلود Excel همین بیماری</button>
+      </div>
+      <p class="note" id="seedNote"></p>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="step-h"><span class="num">۴</span><h2>نرمال‌سازی داده</h2></div>
+    <p class="hint">نرمال‌سازی یعنی ستون‌های عددی را به مقیاس یکسان ببریم تا الگوریتم‌هایی مثل KNN، SVM و شبکه عصبی بهتر کار کنند. روی دیتاست مرحله ۳ اجرا می‌شود و اگر هنوز نساخته‌اید خودکار ساخته می‌شود.</p>
+    <div class="row">
+      <div><label for="m4">روش</label><select id="m4"><option value="minmax">Min-Max (بین ۰ و ۱)</option><option value="zscore">Z-Score (میانگین ۰، انحراف معیار ۱)</option></select></div>
+      <div><label for="c4">ستون‌های متنی</label><select id="c4"><option value="onehot">One-Hot (چند ستون ۰/۱)</option><option value="label">Label Encoding (عدد صحیح)</option></select></div>
+      <button class="mini" id="b4">نرمال‌سازی کن</button>
+    </div>
+    <div class="err" id="e4" role="alert"></div>
+    <div class="out" id="r4">
+      <p class="note" id="i4" style="margin:0 0 8px"></p>
+      <div class="tw"><table id="t4"></table></div>
+      <div class="dl"><button id="n4c">دانلود CSV نرمال‌شده</button><button class="all" id="n4x">دانلود Excel نرمال‌شده</button></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="step-h"><span class="num">۵</span><h2>نمودار بیمار و سالم</h2></div>
+    <p class="hint">گروه سالم (target = ۰) و گروه بیمار (target = ۱) را در دیتاست تولیدشده مقایسه کنید.</p>
+    <div class="row"><button class="mini" id="b5">رسم نمودارها</button></div>
+    <div class="err" id="e5" role="alert"></div>
+    <div class="out" id="r5">
+      <p class="note" id="i5" style="margin:0 0 8px"></p>
+      <div class="cg">
+        <div class="cb"><h3>تعداد سالم و بیمار</h3><div id="donut"></div><div id="dl5"></div></div>
+        <div class="cb"><h3>میانگین فیچرها در دو گروه (مقیاس ۰ تا ۱)</h3><div id="means"></div></div>
+        <div class="cb" style="grid-column:1/-1"><h3>توزیع یک فیچر در دو گروه</h3>
+          <div class="row"><div><label for="f5">فیچر</label><select id="f5"></select></div></div><div id="hist5"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="step-h"><span class="num">۶</span><h2>نمودار بقا و مخاطره</h2></div>
+    <p class="hint">دیتاست بیماری معمولاً ستون «زمان تا رویداد» ندارد؛ پس برای هر فرد زمان پیگیری و رویداد (مثل مرگ یا عود) با مدل وایبول شبیه‌سازی می‌شود و بیماران مخاطره بالاتری دارند. بقا با روش Kaplan-Meier رسم می‌شود.</p>
+    <div class="row">
+      <div><label for="h6">طول پیگیری</label><select id="h6"><option value="24">۲۴ ماه</option><option value="60" selected>۶۰ ماه</option><option value="120">۱۲۰ ماه</option></select></div>
+      <button class="mini" id="b6">رسم بقا و مخاطره</button>
+    </div>
+    <div class="err" id="e6" role="alert"></div>
+    <div class="out" id="r6">
+      <div class="stats" id="st6"></div>
+      <div class="cg">
+        <div class="cb"><h3>منحنی بقا (Survival)</h3><div id="sv6"></div></div>
+        <div class="cb"><h3>منحنی مخاطره (Hazard)</h3>
+          <div class="row"><div><label for="hm6">نوع نمودار</label><select id="hm6"><option value="rate">نرخ مخاطره h(t)</option><option value="cum">مخاطره تجمعی H(t)</option></select></div></div><div id="hz6"></div></div>
+      </div>
+      <div class="dl"><button id="b6d">دانلود دیتاست با ستون‌های time و event (CSV)</button></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fa = x => Number(x).toLocaleString('fa-IR');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm = s => String(s).toLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[أإ]/g,'ا')
+  .replace(/[\u064B-\u065F]/g,'').replace(/[\u200c\s_\-]+/g,'');
+
+/*ENGINE*/
+/* ===== موتور تولید دیتا (کاملاً داخل مرورگر، بدون نیاز به پایتون) ===== */
+const N=(m,s,lo,hi)=>['n',m,s,lo,hi], I=(lo,hi)=>['i',lo,hi], B=p=>['b',p], C=(o,p)=>['c',o,p];
+const SEX=C(['male','female']), SMOKE=C(['never','former','current'],[.55,.2,.25]), ACT=C(['low','medium','high'],[.4,.4,.2]);
+const D = {
+ diabetes:{fa:'دیابت',prev:.30,w:{glucose:1.6,hba1c:1.8,bmi:.8,age:.5,family_history:.6,insulin:.3},
+  f:{age:I(20,85),sex:SEX,bmi:N(28,6,15,55),glucose:N(110,35,60,300),hba1c:N(5.9,1.4,4,14),insulin:N(100,60,5,500),blood_pressure:N(80,12,50,130),family_history:B(.3),physical_activity:ACT}},
+ heart_disease:{fa:'بیماری قلبی',prev:.28,w:{age:.7,cholesterol:.6,resting_bp:.5,max_heart_rate:-.9,exercise_angina:1.2,st_depression:1.1,chest_pain_type:-.3,smoking:.4},
+  f:{age:I(30,85),sex:SEX,chest_pain_type:C(['typical','atypical','non_anginal','asymptomatic']),resting_bp:N(130,18,90,210),cholesterol:N(230,50,120,560),fasting_blood_sugar_high:B(.15),max_heart_rate:N(150,22,70,205),exercise_angina:B(.3),st_depression:N(1,1.1,0,6.5),smoking:SMOKE}},
+ hypertension:{fa:'فشار خون بالا',prev:.35,w:{age:.8,bmi:.7,salt_intake_g:.9,alcohol_units_week:.4,stress_level:.4,family_history:.7,sleep_hours:-.3,physical_activity:-.4},
+  f:{age:I(18,90),sex:SEX,bmi:N(27,5,16,50),salt_intake_g:N(8,2.5,2,20),alcohol_units_week:N(5,5,0,40),stress_level:I(1,10),physical_activity:ACT,family_history:B(.35),smoking:SMOKE,sleep_hours:N(6.8,1.3,3,10)}},
+ stroke:{fa:'سکته مغزی',prev:.15,w:{age:1.4,hypertension:1,heart_disease:1,avg_glucose_level:.6,atrial_fibrillation:1.3,smoking:.4,bmi:.2},
+  f:{age:I(25,90),sex:SEX,hypertension:B(.3),heart_disease:B(.12),avg_glucose_level:N(105,40,55,270),bmi:N(28,6.5,15,60),smoking:SMOKE,atrial_fibrillation:B(.08),work_type:C(['private','self_employed','government','retired','unemployed'])}},
+ breast_cancer:{fa:'سرطان پستان',prev:.35,w:{radius_mean:1,perimeter_mean:.9,area_mean:1,concavity_mean:1.2,compactness_mean:.7,texture_mean:.4,age:.3},
+  f:{radius_mean:N(14,3.5,6,28),texture_mean:N(19,4,9,40),perimeter_mean:N(92,24,43,190),area_mean:N(655,350,140,2500),smoothness_mean:N(.096,.014,.05,.16),compactness_mean:N(.104,.052,.02,.35),concavity_mean:N(.089,.08,0,.43),symmetry_mean:N(.181,.027,.11,.3),age:I(25,85)}},
+ chronic_kidney_disease:{fa:'بیماری مزمن کلیه',prev:.25,w:{serum_creatinine:1.8,blood_urea:1.2,hemoglobin:-1.2,albumin_in_urine:1.3,age:.4,diabetes:.7,hypertension:.6,blood_pressure:.3},
+  f:{age:I(20,85),blood_pressure:N(78,14,50,140),serum_creatinine:N(1.3,1.2,.4,12),blood_urea:N(45,30,10,220),hemoglobin:N(13,2.5,5,17.5),sodium:N(138,5,110,150),potassium:N(4.4,.8,2.5,7.5),albumin_in_urine:I(0,5),diabetes:B(.25),hypertension:B(.3)}},
+ liver_disease:{fa:'بیماری کبد',prev:.30,w:{total_bilirubin:1.2,direct_bilirubin:1,alt:.9,ast:1,alkaline_phosphatase:.5,albumin:-1.1,alcohol_units_week:.8,age:.2},
+  f:{age:I(18,85),sex:SEX,total_bilirubin:N(1.2,2,.3,30),direct_bilirubin:N(.5,1,.1,15),alt:N(45,45,8,600),ast:N(50,55,8,700),alkaline_phosphatase:N(200,90,50,900),albumin:N(3.5,.7,1.5,5.5),alcohol_units_week:N(6,8,0,60),bmi:N(27,5,16,50)}},
+ asthma:{fa:'آسم',prev:.22,w:{wheezing:1.4,shortness_of_breath:1,night_cough:.9,fev1_percent:-1.3,peak_flow:-.8,allergies:.9,family_history:.5,air_pollution_index:.3},
+  f:{age:I(5,80),sex:SEX,wheezing:B(.3),shortness_of_breath:B(.35),night_cough:B(.3),fev1_percent:N(88,18,30,130),peak_flow:N(420,110,120,700),allergies:B(.35),family_history:B(.3),air_pollution_index:N(90,45,10,300),smoking:SMOKE}},
+ anemia:{fa:'کم‌خونی',prev:.30,w:{hemoglobin:-2,ferritin:-.9,serum_iron:-.7,rbc_count:-.8,mcv:-.4,fatigue:.6,pregnant:.4},
+  f:{age:I(1,90),sex:SEX,hemoglobin:N(12.8,2.2,5,18),mcv:N(88,10,55,115),mch:N(29,3.5,17,36),rbc_count:N(4.6,.7,2.3,6.5),ferritin:N(70,60,2,400),serum_iron:N(85,40,10,250),fatigue:B(.4),pregnant:B(.05)}},
+ alzheimer:{fa:'آلزایمر',prev:.20,w:{age:1.6,mmse:-1.8,cdr:1.7,hippocampus_volume:-1.5,amyloid_beta:1.2,tau_level:1.3,apoe4:1,family_history:1.1,education_years:-.4,depression:.5},
+  f:{age:I(55,95),sex:SEX,mmse:N(26,3.5,5,30),cdr:N(.5,.6,0,3),hippocampus_volume:N(6.8,1.2,3,9.5),amyloid_beta:N(350,150,50,1200),tau_level:N(280,120,50,900),apoe4:B(.25),family_history:B(.25),education_years:N(10,4,0,22),depression:B(.2),physical_activity:ACT}},
+};
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())}
+function col(s,n,r){
+  const a=new Array(n), t=s[0];
+  for(let i=0;i<n;i++){
+    if(t==='n') a[i]=+Math.min(s[4],Math.max(s[3],s[1]+s[2]*gauss(r))).toFixed(s[4]<=1?3:1);
+    else if(t==='i') a[i]=s[1]+Math.floor(r()*(s[2]-s[1]+1));
+    else if(t==='b') a[i]=r()<s[1]?1:0;
+    else {const o=s[2]||s[1].map(()=>1/s[1].length), u=r(); let k=0,acc=o[0]; while(u>acc&&k<o.length-1)acc+=o[++k]; a[i]=s[1][k];}
+  }
+  return a;
+}
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const sdev=a=>{const m=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/a.length)};
+function makeData(id,n,seed,noise,nf){
+  const cfg=D[id], r=rng(seed), names=Object.keys(cfg.f), data={}, z=new Array(n).fill(0);
+  for(const k of names){
+    const s=cfg.f[k]; data[k]=col(s,n,r); const w=cfg.w[k];
+    if(w){const x=data[k].map(v=>s[0]==='c'?s[1].indexOf(v):v), m=mean(x), sd=sdev(x)+1e-9; for(let i=0;i<n;i++)z[i]+=w*(x[i]-m)/sd;}
+  }
+  const sz=sdev(z); for(let i=0;i<n;i++)z[i]+=gauss(r)*noise*sz;
+  const thr=[...z].sort((a,b)=>a-b)[Math.min(n-1,Math.floor(n*(1-cfg.prev)))];
+  const target=z.map(v=>v>=thr?1:0);
+  let cols=names;
+  if(nf&&nf<names.length){const top=new Set([...names].sort((a,b)=>Math.abs(cfg.w[b]||0)-Math.abs(cfg.w[a]||0)).slice(0,Math.max(1,nf))); cols=names.filter(k=>top.has(k));}
+  const rows=new Array(n); for(let i=0;i<n;i++){rows[i]=cols.map(k=>data[k][i]); rows[i].push(target[i]);}
+  return {columns:[...cols,'target'],rows,positives:target.reduce((s,v)=>s+v,0)};
+}
+const toCsv=d=>[d.columns.join(','),...d.rows.map(r=>r.join(','))].join('\n');
+const crcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc=b=>{let c=-1;for(let i=0;i<b.length;i++)c=crcT[(c^b[i])&255]^(c>>>8);return(~c)>>>0};
+function zip(files,type='application/zip'){
+  const enc=new TextEncoder(), parts=[], cd=[]; let off=0;
+  for(const f of files){
+    const nm=enc.encode(f.name), c=crc(f.data), sz=f.data.length;
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);
+    h.setUint32(14,c,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,nm.length,true);
+    parts.push(h.buffer,nm,f.data);
+    const d=new DataView(new ArrayBuffer(46));
+    d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(8,0x0800,true);d.setUint16(14,0x21,true);
+    d.setUint32(16,c,true);d.setUint32(20,sz,true);d.setUint32(24,sz,true);d.setUint16(28,nm.length,true);d.setUint32(42,off,true);
+    cd.push(d.buffer,nm); off+=30+nm.length+sz;
+  }
+  const cs=cd.reduce((a,b)=>a+b.byteLength,0), e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cd,e.buffer],{type});
+}
+/* ----- Excel (xlsx) بدون هیچ کتابخانه‌ای ----- */
+const colL=i=>{let s='';for(i++;i>0;i=((i-1)/26)|0)s=String.fromCharCode(65+(i-1)%26)+s;return s};
+const xe=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function xlsx(d){
+  const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', NS='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"',
+    RL='http://schemas.openxmlformats.org/package/2006/relationships', OD='http://schemas.openxmlformats.org/officeDocument/2006/relationships',
+    CT='application/vnd.openxmlformats-officedocument.spreadsheetml';
+  const cell=(v,r,c)=>{const ref=colL(c)+r;return typeof v==='number'?`<c r="${ref}"><v>${v}</v></c>`:`<c r="${ref}" t="inlineStr"><is><t>${xe(v)}</t></is></c>`};
+  const body=[d.columns,...d.rows].map((row,i)=>`<row r="${i+1}">${row.map((v,c)=>cell(v,i+1,c)).join('')}</row>`).join('');
+  const enc=new TextEncoder(), f=(name,s)=>({name,data:enc.encode(H+s)});
+  return zip([
+    f('[Content_Types].xml',`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${CT}.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${CT}.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${CT}.styles+xml"/></Types>`),
+    f('_rels/.rels',`<Relationships xmlns="${RL}"><Relationship Id="rId1" Type="${OD}/officeDocument" Target="xl/workbook.xml"/></Relationships>`),
+    f('xl/workbook.xml',`<workbook ${NS} xmlns:r="${OD}"><sheets><sheet name="dataset" sheetId="1" r:id="rId1"/></sheets></workbook>`),
+    f('xl/_rels/workbook.xml.rels',`<Relationships xmlns="${RL}"><Relationship Id="rId1" Type="${OD}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${OD}/styles" Target="styles.xml"/></Relationships>`),
+    f('xl/styles.xml',`<styleSheet ${NS}><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`),
+    f('xl/worksheets/sheet1.xml',`<worksheet ${NS}><sheetData>${body}</sheetData></worksheet>`),
+  ],CT+'.sheet');
+}
+
+/* ----- نرمال‌سازی ----- */
+function colType(d,j){ // c: متنی | b: دودویی ۰/۱ | n: عددی
+  if(typeof d.rows[0][j]==='string')return 'c';
+  for(const r of d.rows){if(r[j]!==0&&r[j]!==1)return 'n'}
+  return 'b';
+}
+function normalize(d,method,cat){
+  const T=d.columns.length-1, em=[], info={num:[],cat:[]};
+  for(let j=0;j<T;j++){
+    const nm=d.columns[j], ty=colType(d,j), v=d.rows.map(r=>r[j]);
+    if(ty==='n'){
+      let mn=Infinity,mx=-Infinity; for(const x of v){if(x<mn)mn=x;if(x>mx)mx=x}
+      const m=mean(v), sd=sdev(v)||1, rg=(mx-mn)||1;
+      em.push([nm, method==='minmax'?r=>+((r[j]-mn)/rg).toFixed(4):r=>+((r[j]-m)/sd).toFixed(4)]); info.num.push(nm);
+    } else if(ty==='b') em.push([nm,r=>r[j]]);
+    else {
+      const u=[...new Set(v)].sort(); info.cat.push(nm);
+      if(cat==='onehot') u.forEach(k=>em.push([nm+'_'+k,r=>r[j]===k?1:0]));
+      else em.push([nm,r=>u.indexOf(r[j])]);
+    }
+  }
+  return {columns:[...em.map(e=>e[0]),'target'], rows:d.rows.map(r=>[...em.map(e=>e[1](r)),r[T]]), info};
+}
+
+/* ----- بقا و مخاطره (زمان و رویداد شبیه‌سازی می‌شود) ----- */
+const SEV={diabetes:60,heart_disease:42,hypertension:70,stroke:34,breast_cancer:40,chronic_kidney_disease:46,liver_disease:44,asthma:90,anemia:100,alzheimer:48};
+function simSurvival(d,id,seed,H){
+  const r=rng(seed+777), T=d.columns.length-1, times=[], events=[];
+  for(const row of d.rows){
+    const sc=SEV[id]*(row[T]?1:3.2), t=sc*Math.pow(-Math.log(1-r()),1/1.25), c=Math.min(H,-Math.log(1-r())*H*3);
+    times.push(Math.min(t,c)); events.push(t<=c?1:0);
+  }
+  return {times,events,horizon:H};
+}
+function km(T,E,H){
+  const idx=T.map((_,i)=>i).sort((a,b)=>T[a]-T[b]); let risk=T.length,S=1; const pts=[[0,1]];
+  for(let i=0;i<idx.length;){
+    const t=T[idx[i]]; let ev=0,n=0;
+    while(i<idx.length&&T[idx[i]]===t){E[idx[i]]?ev++:n++;i++}
+    if(ev){S*=1-ev/risk;pts.push([t,S])} risk-=ev+n;
+  }
+  pts.push([H,S]); return pts;
+}
+function hazardBins(T,E,idx,H,nb=12){
+  const w=H/nb, d=new Array(nb).fill(0), pt=new Array(nb).fill(0);
+  for(const i of idx){
+    const t=T[i];
+    for(let b=0;b<nb;b++){const a=b*w; if(t<=a)break; pt[b]+=Math.min(t,a+w)-a}
+    if(E[i])d[Math.min(nb-1,Math.floor(t/w))]++;
+  }
+  return d.map((x,b)=>[(b+.5)*w,pt[b]>0?x/pt[b]:0]);
+}
+
+/* ----- رسم نمودار با SVG ----- */
+const thin=(p,m=500)=>{if(p.length<=m)return p;const k=Math.ceil(p.length/m),o=p.filter((_,i)=>i%k===0);if(o[o.length-1]!==p[p.length-1])o.push(p[p.length-1]);return o};
+function barChart(cats,series,o={}){
+  const W=640,H=o.rot?400:340,l=50,r=12,t=32,b=o.rot?110:46,pw=W-l-r,ph=H-t-b,gw=pw/cats.length;
+  const max=o.max||Math.max(1e-9,...series.flatMap(s=>s.vals))*1.1, sy=v=>t+ph-v/max*ph;
+  let g='';
+  for(let i=0;i<=4;i++){const v=max*i/4,y=sy(v);g+=`<line class="gr" x1="${l}" x2="${W-r}" y1="${y}" y2="${y}"/><text x="${l-6}" y="${y+4}" text-anchor="end">${+v.toFixed(o.dec??0)}</text>`}
+  cats.forEach((c,i)=>{
+    const x0=l+i*gw, bw=o.overlay?gw*.9:gw*.8/series.length;
+    series.forEach((s,k)=>{const x=o.overlay?x0+gw*.05:x0+gw*.1+k*bw,h=Math.max(0,s.vals[i]/max*ph);g+=`<rect x="${x}" y="${t+ph-h}" width="${bw}" height="${h}" fill="${s.color}" fill-opacity="${o.overlay?.6:.95}" rx="2"/>`});
+    if(!o.skip||i%o.skip===0)g+=o.rot?`<text transform="translate(${x0+gw/2},${H-b+12}) rotate(-35)" text-anchor="end">${c}</text>`:`<text x="${x0+gw/2}" y="${H-b+16}" text-anchor="middle">${c}</text>`;
+  });
+  series.forEach((s,k)=>{g+=`<rect x="${l+k*170}" y="8" width="12" height="12" rx="3" fill="${s.color}"/><text x="${l+k*170+18}" y="18">${s.name}</text>`});
+  return `<svg viewBox="0 0 ${W} ${H}" class="ch">${g}</svg>`;
+}
+function lineChart(series,o){
+  const W=640,H=340,l=56,r=14,t=32,b=46,pw=W-l-r,ph=H-t-b, sx=v=>l+v/o.xmax*pw, sy=v=>t+ph-v/o.ymax*ph;
+  let g='';
+  for(let i=0;i<=5;i++){const v=o.ymax*i/5,y=sy(v);g+=`<line class="gr" x1="${l}" x2="${W-r}" y1="${y}" y2="${y}"/><text x="${l-6}" y="${y+4}" text-anchor="end">${+v.toFixed(o.dec??2)}</text>`}
+  for(let i=0;i<=6;i++){const v=o.xmax*i/6;g+=`<text x="${sx(v)}" y="${H-b+18}" text-anchor="middle">${Math.round(v)}</text>`}
+  g+=`<text x="${l+pw/2}" y="${H-6}" text-anchor="middle">${o.xl}</text>`;
+  series.forEach((s,k)=>{
+    const p=thin(s.pts); let d=`M${sx(p[0][0])} ${sy(p[0][1])}`;
+    for(let i=1;i<p.length;i++)d+=(o.step||s.step)?`H${sx(p[i][0])}V${sy(p[i][1])}`:`L${sx(p[i][0])} ${sy(p[i][1])}`;
+    g+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round"/><rect x="${l+k*150}" y="8" width="12" height="12" rx="3" fill="${s.color}"/><text x="${l+k*150+18}" y="18">${s.name}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" class="ch">${g}</svg>`;
+}
+/*END*/
+
+const META = {
+  diabetes:{e:'🍬',c:'#ff4d6d',al:['دیابت','قند','قند خون','شکر','diabetes']},
+  heart_disease:{e:'❤️',c:'#ff7a3d',al:['قلب','قلبی','بیماری قلبی','سکته قلبی','حمله قلبی','heart','cardiac','heart attack']},
+  hypertension:{e:'🌡️',c:'#fbbf24',al:['فشار','فشار خون','فشار خون بالا','پرفشاری','hypertension','high blood pressure']},
+  stroke:{e:'⚡',c:'#a78bfa',al:['سکته','سکته مغزی','مغز','stroke']},
+  breast_cancer:{e:'🎗️',c:'#f472b6',al:['سرطان','سرطان پستان','پستان','breast cancer','cancer','breast']},
+  chronic_kidney_disease:{e:'💧',c:'#22d3ee',al:['کلیه','کلیوی','نارسایی کلیه','kidney','ckd']},
+  liver_disease:{e:'🧪',c:'#a3e635',al:['کبد','کبدی','liver','hepatic']},
+  asthma:{e:'🌬️',c:'#38bdf8',al:['آسم','تنگی نفس','asthma']},
+  anemia:{e:'💉',c:'#fb7185',al:['کم خونی','آنمی','anemia','anaemia']},
+  alzheimer:{e:'🧠',c:'#c084fc',al:['آلزایمر','الزایمر','فراموشی','دمانس','alzheimer','dementia']},
+};
+const diseases = Object.keys(D).map(id => ({id, fa: D[id].fa, features: Object.keys(D[id].f)}));
+let current = null, last = null;
+
+/* ---------- پیدا کردن بیماری از روی متن ---------- */
+function find(text) {
+  const q = norm(text);
+  if (q.length < 2) return {type: 'empty'};
+  const scored = diseases.map(d => {
+    const cands = [d.fa, d.id, ...META[d.id].al].map(norm);
+    let best = 0, kind = '';
+    for (const c of cands) {
+      let s = 0, k = '';
+      if (c === q) { s = 1000; k = 'm'; }
+      else if (c.startsWith(q)) { s = 500 + q.length; k = 'm'; }
+      else if (q.length >= 3 && c.includes(q)) { s = 200 + q.length; k = 'm'; }
+      else if (c.length >= 3 && q.includes(c)) { s = c.length; k = 's'; }
+      if (s > best) { best = s; kind = k; }
+    }
+    return {d, s: best, k: kind};
+  }).filter(x => x.s > 0).sort((a, b) => b.s - a.s);
+  if (!scored.length) return {type: 'none'};
+  const top = scored[0];
+  if (top.k === 's') return {type: 'suggest', d: top.d};
+  const ties = scored.filter(x => x.s === top.s && x.k === 'm');
+  if (ties.length > 1) return {type: 'ambiguous', list: ties.map(x => x.d)};
+  return {type: 'match', d: top.d};
+}
+function setFb(cls, html) { const f = $('fb'); f.className = 'fb ' + cls; f.innerHTML = html; }
+function onType() {
+  const text = $('q').value, r = find(text);
+  if (r.type === 'empty') { setFb('', ''); return; }
+  if (r.type === 'match') { select(r.d.id, false); setFb('ok', `✓ بیماری پیدا شد: ${esc(r.d.fa)}`); }
+  else {
+    unselect();
+    if (r.type === 'suggest')
+      setFb('bad', `«${esc(text)}» دقیقاً در لیست نیست. منظورتان این است؟ <button data-pick="${r.d.id}">${esc(r.d.fa)}</button>`);
+    else if (r.type === 'ambiguous')
+      setFb('bad', 'چند مورد پیدا شد، یکی را انتخاب کنید: ' + r.list.map(d => `<button data-pick="${d.id}">${esc(d.fa)}</button>`).join(''));
+    else
+      setFb('bad', `✗ «${esc(text)}» در لیست نیست. فقط ۱۰ بیماری داخل کادر پایین پشتیبانی می‌شود.`);
+  }
+}
+
+/* ---------- انتخاب ---------- */
+function unselect() {
+  current = null;
+  document.querySelectorAll('.dz').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  $('sel').style.display = 'none';
+}
+function updateNf() { const f = $('nf'); $('fv').textContent = `${fa(f.value)} از ${fa(f.max)}`; }
+function select(id, fill = true) {
+  current = diseases.find(d => d.id === id);
+  document.querySelectorAll('.dz').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
+  if (fill) { $('q').value = current.fa; setFb('ok', `✓ بیماری انتخاب شد: ${esc(current.fa)}`); }
+  const nf = current.features.length, f = $('nf');
+  f.min = 3; f.max = nf; f.value = nf; updateNf();
+  const s = $('sel');
+  s.style.display = 'block';
+  s.style.borderInlineStart = `4px solid ${META[id].c}`;
+  s.innerHTML = `<b>${META[id].e} ${esc(current.fa)}</b> — این دیتاست ${fa(nf)} فیچر دارد، به‌علاوه ستون target:
+    <div class="tags">${current.features.map(x => `<span class="tag">${x}</span>`).join('')}<span class="tag t">target</span></div>`;
+}
+
+/* ---------- ساخت دیتا ---------- */
+let lastData = null;
+function showErr(msg, id = 'err') { const e = $(id); e.innerHTML = msg; e.style.display = 'block'; }
+function build() {
+  const text = $('q').value.trim();
+  if (text) {
+    const r = find(text);
+    if (r.type !== 'match') { onType(); throw new Error('نام بیماری را از لیست انتخاب کنید. فقط ۱۰ بیماری پشتیبانی می‌شود.'); }
+    if (!current || current.id !== r.d.id) select(r.d.id, false);
+  }
+  if (!current) throw new Error('اول یک بیماری انتخاب کنید یا نامش را بنویسید.');
+  const n = Math.max(10, Math.min(100000, parseInt($('n').value) || 1000));
+  const seed = $('seed').value !== '' ? parseInt($('seed').value) : Math.floor(Math.random() * 1e6);
+  last = {id: current.id, n, seed, noise: +$('noise').value, nf: +$('nf').value};
+  lastData = makeData(last.id, n, seed, last.noise, last.nf);
+  return lastData;
+}
+const getData = () => lastData || build();
+function run() {
+  $('err').style.display = 'none';
+  $('go').disabled = true; $('spin').style.display = 'flex'; $('res').style.display = 'none';
+  setTimeout(() => {
+    try { render(build()); }
+    catch (e) { showErr(esc(e.message)); }
+    finally { $('go').disabled = false; $('spin').style.display = 'none'; }
+  }, 60);
+}
+function tbl(d) {
+  const lc = d.columns.length - 1;
+  return `<thead><tr>${d.columns.map((c, i) => `<th class="${i === lc ? 't' : ''}">${esc(c)}</th>`).join('')}</tr></thead><tbody>${
+    d.rows.slice(0, 10).map(r => `<tr>${r.map((v, i) => i === lc
+      ? `<td class="t"><span class="badge b${v}">${v}</span></td>` : `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+}
+function render(d) {
+  $('stats').innerHTML = [
+    ['تعداد ردیف', last.n, '#22d3ee'], ['بیمار (۱)', d.positives, '#ff3d9a'],
+    ['سالم (۰)', last.n - d.positives, '#a3e635'], ['تعداد فیچر', d.columns.length - 1, '#fbbf24'],
+  ].map(([l, v, c]) => `<div class="st" style="--c:${c}"><b>${fa(v)}</b><span>${l}</span></div>`).join('');
+  $('tbl').innerHTML = tbl(d);
+  $('seedNote').textContent = `عدد ثابت این دیتاست: ${last.seed}. فایل دانلودی دقیقاً همین داده را دارد.`;
+  $('res').style.display = 'block';
+  $('res').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+}
+function save(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+function busy(btn, fn) {
+  const t = btn.textContent; btn.disabled = true; btn.textContent = 'در حال آماده‌سازی...';
+  setTimeout(() => {
+    try { fn(); } catch (e) { showErr('خطا: ' + esc(e.message)); }
+    btn.disabled = false; btn.textContent = t;
+  }, 50);
+}
+
+/* ---------- رویدادها ---------- */
+function bindRange() {
+  const n = +$('noise').value;
+  $('nv').textContent = n < 0.5 ? 'کم' : n <= 1.2 ? 'متوسط' : 'زیاد';
+}
+$('noise').oninput = bindRange; bindRange();
+$('nf').oninput = updateNf;
+document.querySelectorAll('.quick button').forEach(b => b.onclick = () => $('n').value = b.dataset.n);
+$('q').oninput = onType;
+$('q').onkeydown = e => { if (e.key === 'Enter') run(); };
+$('fb').onclick = e => { const id = e.target.dataset.pick; if (id) select(id); };
+$('go').onclick = run;
+$('bd').onclick = () => save(new Blob(['\ufeff' + toCsv(lastData)], {type: 'text/csv;charset=utf-8'}), last.id + '.csv');
+$('ba').onclick = () => busy($('ba'), () => save(xlsx(lastData), last.id + '.xlsx'));
+
+$('list').innerHTML = diseases.map(d => `<button class="dz" style="--c:${META[d.id].c}" data-id="${d.id}" aria-pressed="false">
+  <span class="em">${META[d.id].e}</span><b>${d.fa}</b><small>${fa(d.features.length)} فیچر</small></button>`).join('');
+document.querySelectorAll('.dz').forEach(b => b.onclick = () => select(b.dataset.id));
+select('diabetes', false);
+
+/* ===== نرمال‌سازی ===== */
+let normData = null;
+function guard(id, fn) { $(id).style.display = 'none'; try { fn(); } catch (e) { showErr(esc(e.message), id); } }
+$('b4').onclick = () => guard('e4', () => {
+  const d = getData();
+  normData = normalize(d, $('m4').value, $('c4').value);
+  const i = normData.info;
+  $('i4').textContent = `${D[last.id].fa} — ${fa(d.rows.length)} ردیف. ستون‌های نرمال‌شده: ${i.num.join('، ')}. `
+    + (i.cat.length ? `ستون متنی (${i.cat.join('، ')}) به ${$('c4').value === 'onehot' ? 'One-Hot' : 'عدد صحیح'} تبدیل شد. ` : '')
+    + 'ستون‌های ۰/۱ و target بدون تغییر ماندند.';
+  $('t4').innerHTML = tbl(normData); $('r4').style.display = 'block';
+});
+$('n4c').onclick = () => save(new Blob(['\ufeff' + toCsv(normData)], {type: 'text/csv;charset=utf-8'}), `normalized_${last.id}.csv`);
+$('n4x').onclick = () => busy($('n4x'), () => save(xlsx(normData), `normalized_${last.id}.xlsx`));
+
+/* ===== نمودار بیمار و سالم ===== */
+const GREEN = '#a3e635', RED = '#ff3d9a';
+$('b5').onclick = () => guard('e5', () => drawPlots(getData()));
+$('f5').onchange = () => lastData && drawFeature(lastData);
+function drawPlots(d) {
+  const T = d.columns.length - 1, h = d.rows.filter(r => r[T] === 0), s = d.rows.filter(r => r[T] === 1), n = d.rows.length;
+  $('i5').textContent = `${D[last.id].fa} — ${fa(n)} ردیف`;
+  const C = 2 * Math.PI * 70, pc = x => Math.round(x / n * 100);
+  $('donut').innerHTML = `<svg viewBox="0 0 200 200" class="ch" style="max-width:230px;margin:auto"><circle cx="100" cy="100" r="70" fill="none" stroke="${GREEN}" stroke-width="28"/><circle cx="100" cy="100" r="70" fill="none" stroke="${RED}" stroke-width="28" stroke-dasharray="${s.length / n * C} ${C}" transform="rotate(-90 100 100)"/><text x="100" y="104" text-anchor="middle" style="font-size:22px;fill:#fff">${n}</text></svg>`;
+  $('dl5').innerHTML = `<span class="lg" style="--c:${GREEN}">سالم: ${fa(h.length)} (${fa(pc(h.length))}٪)</span><span class="lg" style="--c:${RED}">بیمار: ${fa(s.length)} (${fa(pc(s.length))}٪)</span>`;
+  const names = [], mh = [], ms = [];
+  for (let j = 0; j < T; j++) {
+    if (colType(d, j) === 'c') continue;
+    let mn = Infinity, mx = -Infinity; for (const r of d.rows) { if (r[j] < mn) mn = r[j]; if (r[j] > mx) mx = r[j]; }
+    const m = a => a.length ? a.reduce((x, r) => x + (r[j] - mn) / ((mx - mn) || 1), 0) / a.length : 0;
+    names.push(d.columns[j]); mh.push(m(h)); ms.push(m(s));
+  }
+  $('means').innerHTML = barChart(names, [{name: 'سالم (۰)', color: GREEN, vals: mh}, {name: 'بیمار (۱)', color: RED, vals: ms}], {rot: true, dec: 1, max: 1});
+  $('f5').innerHTML = d.columns.slice(0, T).map((c, j) => `<option value="${j}">${c}</option>`).join('');
+  drawFeature(d);
+  $('r5').style.display = 'block';
+}
+function drawFeature(d) {
+  const j = +$('f5').value, T = d.columns.length - 1, ty = colType(d, j), gs = [[], []];
+  d.rows.forEach(r => gs[r[T]].push(r[j]));
+  let cats, vals;
+  if (ty === 'n') {
+    let mn = Infinity, mx = -Infinity; for (const r of d.rows) { if (r[j] < mn) mn = r[j]; if (r[j] > mx) mx = r[j]; }
+    const nb = 12, w = (mx - mn) / nb || 1, dec = w >= 10 ? 0 : w >= 1 ? 1 : w >= .1 ? 2 : 3;
+    cats = Array.from({length: nb}, (_, i) => +(mn + i * w).toFixed(dec));
+    vals = gs.map(a => { const c = new Array(nb).fill(0); a.forEach(v => c[Math.min(nb - 1, Math.floor((v - mn) / w))]++); return c.map(x => a.length ? x / a.length * 100 : 0); });
+  } else {
+    cats = [...new Set(d.rows.map(r => r[j]))].sort();
+    vals = gs.map(a => cats.map(c => a.length ? a.filter(v => v === c).length / a.length * 100 : 0));
+  }
+  $('hist5').innerHTML = barChart(cats.map(String), [{name: 'سالم (٪)', color: GREEN, vals: vals[0]}, {name: 'بیمار (٪)', color: RED, vals: vals[1]}],
+    {overlay: ty === 'n', skip: ty === 'n' ? 2 : 0, dec: 0});
+}
+
+/* ===== بقا و مخاطره ===== */
+let lastSurv = null;
+$('b6').onclick = () => guard('e6', () => { lastSurv = simSurvival(getData(), last.id, last.seed, +$('h6').value); drawSurv(); $('r6').style.display = 'block'; });
+$('hm6').onchange = () => lastSurv && drawSurv();
+$('b6d').onclick = () => save(new Blob(['\ufeff' + toCsv({
+  columns: [...lastData.columns, 'time_months', 'event'],
+  rows: lastData.rows.map((r, i) => [...r, +lastSurv.times[i].toFixed(2), lastSurv.events[i]])})], {type: 'text/csv;charset=utf-8'}), `survival_${last.id}.csv`);
+function drawSurv() {
+  const d = lastData, s = lastSurv, T = d.columns.length - 1, H = s.horizon, g = [[], []];
+  d.rows.forEach((r, i) => g[r[T]].push(i));
+  const kms = g.map(ix => km(ix.map(i => s.times[i]), ix.map(i => s.events[i]), H));
+  const med = k => { const p = k.find(q => q[1] <= .5); return p ? p[0].toFixed(1) + ' ماه' : 'به نیمه نرسید'; };
+  const ev = ix => ix.reduce((a, i) => a + s.events[i], 0);
+  $('st6').innerHTML = [['میانه بقای بیماران', med(kms[1]), RED], ['میانه بقای سالم‌ها', med(kms[0]), GREEN],
+    ['رویداد در بیماران', `${fa(ev(g[1]))} از ${fa(g[1].length)}`, RED], ['رویداد در سالم‌ها', `${fa(ev(g[0]))} از ${fa(g[0].length)}`, GREEN]]
+    .map(([l, v, c]) => `<div class="st" style="--c:${c}"><b style="font-size:1.15rem">${v}</b><span>${l}</span></div>`).join('');
+  $('sv6').innerHTML = lineChart([{name: 'سالم (۰)', color: GREEN, pts: kms[0], step: true}, {name: 'بیمار (۱)', color: RED, pts: kms[1], step: true}],
+    {xmax: H, ymax: 1, xl: 'زمان (ماه)', dec: 1});
+  const cum = $('hm6').value === 'cum';
+  const hs = cum ? kms.map(k => k.map(([t, S]) => [t, -Math.log(Math.max(S, 1e-6))])) : g.map(ix => hazardBins(s.times, s.events, ix, H));
+  const ymax = hs.flat().reduce((a, p) => Math.max(a, p[1]), 1e-9) * 1.15;
+  $('hz6').innerHTML = lineChart([{name: 'سالم (۰)', color: GREEN, pts: hs[0]}, {name: 'بیمار (۱)', color: RED, pts: hs[1]}],
+    {xmax: H, ymax, step: cum, xl: 'زمان (ماه)', dec: ymax < .1 ? 3 : 2});
+}
+</script>
+</body>
+</html>
